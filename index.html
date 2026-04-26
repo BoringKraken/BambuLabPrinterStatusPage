@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Bambu Lab Printer Status</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+    <div class="widget-container">
+        <div class="printer-header">
+            <h2 id="printer-name">Bambu Lab Printer</h2>
+            <div class="status-icon" id="status-icon">⏸</div>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill">
+                    <span id="progress-percent-text" class="progress-percent-text">0%</span>
+                </div>
+            </div>
+            <div class="progress-time" id="time-remaining">--:--:--</div>
+        </div>
+        
+        <div class="print-info">
+            <div class="cover-image-container">
+                <img id="cover-image" src="" alt="Print Cover" class="cover-image">
+            </div>
+
+            <div class="print-details">
+                <div class="detail">
+                    <span class="detail-label">Layer</span>
+                    <span class="detail-value"><span id="current-layer">--</span>/<span id="total-layers">--</span></span>
+                </div>
+                <div class="detail">
+                    <span class="detail-label">Nozzle</span>
+                    <span class="detail-value"><span id="nozzle-temp">--</span>°C</span>
+                </div>
+                <div class="detail">
+                    <span class="detail-label">Bed</span>
+                    <span class="detail-value"><span id="bed-temp">--</span>°C</span>
+                </div>
+                <div class="detail">
+                    <span class="detail-label">Chamber</span>
+                    <span class="detail-value"><span id="chamber-temp">--</span>°C</span>
+                </div>
+                <div class="detail">
+                    <span class="detail-label">Cooling Fan</span>
+                    <span class="detail-value"><span id="cooling-fan">--</span>%</span>
+                </div>
+                <div class="detail">
+                    <span class="detail-label">Heatbreak Fan</span>
+                    <span class="detail-value"><span id="heatbreak-fan">--</span>%</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="ams-container">
+            <!-- AMS sections will be populated by JavaScript -->
+        </div>
+    </div>
+    <script src="script.js?v=2"></script>
+</body>
+</html>

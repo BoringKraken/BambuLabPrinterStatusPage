@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Connection Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1e1e1e;
+            color: #fff;
+            padding: 20px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #4caf50;
+        }
+        .error {
+            background: #f44336;
+        }
+        .info {
+            background: #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Home Assistant Connection Test</h1>
+    <div id="results"></div>
+
+    <script>
+        const haUrl = 'http://10.0.0.104:8123';
+        const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJiZDIwM2YyM2ExMjQ0YWFiOWYxODY4OWQ2ZGFjOGVlZCIsImlhdCI6MTc2NTEwMDMzNiwiZXhwIjoyMDgwNDYwMzM2fQ.mCojZtxqSXsQYtKqZQ_222vx_EBEpxZK37FDcSA62xA';
+        const resultsDiv = document.getElementById('results');
+
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = message;
+            resultsDiv.appendChild(div);
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        async function testConnection() {
+            addResult(`Testing connection to: ${haUrl}`, 'info');
+
+            // Test 1: Basic connectivity
+            try {
+                addResult('Test 1: Checking if server is reachable...', 'info');
+                const response = await fetch(`${haUrl}/api/`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    addResult('✓ Server is reachable and responding', 'success');
+                    const data = await response.json();
+                    addResult(`Server response: ${JSON.stringify(data)}`, 'success');
+                } else {
+                    addResult(`✗ Server returned status ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addResult(`✗ Connection failed: ${error.message}`, 'error');
+                addResult('This could mean:', 'error');
+                addResult('- The IP address is wrong', 'error');
+                addResult('- The server is not running', 'error');
+                addResult('- There\'s a network connectivity issue', 'error');
+                return;
+            }
+
+            // Test 2: Try to fetch states
+            try {
+                addResult('Test 2: Fetching entity states...', 'info');
+                const response = await fetch(`${haUrl}/api/states`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const entities = await response.json();
+                    addResult(`✓ Successfully fetched ${entities.length} entities`, 'success');
+                    
+                    // Show Bambu Lab entities
+                    const bambuEntities = entities.filter(e => 
+                        e.entity_id.toLowerCase().includes('bambu') ||
+                        e.entity_id.toLowerCase().includes('h2d') ||
+                        e.entity_id.toLowerCase().includes('0948bb')
+                    );
+                    
+                    if (bambuEntities.length > 0) {
+                        addResult(`Found ${bambuEntities.length} Bambu Lab entities:`, 'success');
+                        bambuEntities.forEach(e => {
+                            addResult(`  - ${e.entity_id}: ${e.state}`, 'success');
+                        });
+                    } else {
+                        addResult('No Bambu Lab entities found', 'error');
+                        addResult('First 10 entities:', 'info');
+                        entities.slice(0, 10).forEach(e => {
+                            addResult(`  - ${e.entity_id}`, 'info');
+                        });
+                    }
+                } else {
+                    addResult(`✗ Failed to fetch states: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addResult(`✗ Error fetching states: ${error.message}`, 'error');
+            }
+        }
+
+        // Run tests on load
+        window.addEventListener('DOMContentLoaded', testConnection);
+    </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Home Assistant Debug</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1e1e1e;
+            color: #fff;
+            padding: 20px;
+        }
+        pre {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Home Assistant Entity Debug</h1>
+    <p>This will list all available entities from your Home Assistant instance.</p>
+    <button onclick="fetchEntities()">Fetch All Entities</button>
+    <pre id="output">Loading...</pre>
+
+    <script>
+        const config = {
+            haUrl: 'http://10.0.0.104:8123',
+            accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJiZDIwM2YyM2ExMjQ0YWFiOWYxODY4OWQ2ZGFjOGVlZCIsImlhdCI6MTc2NTEwMDMzNiwiZXhwIjoyMDgwNDYwMzM2fQ.mCojZtxqSXsQYtKqZQ_222vx_EBEpxZK37FDcSA62xA'
+        };
+
+        async function fetchEntities() {
+            const output = document.getElementById('output');
+            try {
+                output.textContent = 'Fetching entities...';
+                
+                const response = await fetch(`${config.haUrl}/api/states`, {
+                    headers: {
+                        'Authorization': `Bearer ${config.accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const entities = await response.json();
+                
+                // Filter for Bambu Lab related entities
+                const bambuEntities = entities.filter(e => 
+                    e.entity_id.toLowerCase().includes('bambu') || 
+                    e.entity_id.toLowerCase().includes('h2d') ||
+                    e.entity_id.toLowerCase().includes('ams')
+                );
+
+                let text = `Found ${bambuEntities.length} Bambu Lab entities:\n\n`;
+                bambuEntities.forEach(entity => {
+                    text += `${entity.entity_id}\n`;
+                    text += `  State: ${entity.state}\n`;
+                    text += `  Attributes: ${JSON.stringify(entity.attributes, null, 2)}\n\n`;
+                });
+
+                output.textContent = text;
+            } catch (error) {
+                output.textContent = `Error: ${error.message}\n\nMake sure:\n1. Home Assistant URL is correct\n2. Access token is valid\n3. CORS is enabled or you're testing locally`;
+            }
+        }
+
+        // Auto-fetch on load
+        window.addEventListener('DOMContentLoaded', fetchEntities);
+    </script>
+</body>
+</html>

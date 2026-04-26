@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Entity List - Bambu Lab</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1e1e1e;
+            color: #fff;
+            padding: 20px;
+        }
+        .entity {
+            background: #2a2a2a;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 3px solid #00bcd4;
+        }
+        .entity-id {
+            font-weight: bold;
+            color: #00bcd4;
+        }
+        .entity-state {
+            color: #4caf50;
+        }
+        .entity-attr {
+            font-size: 11px;
+            color: #888;
+            margin-left: 20px;
+        }
+        input {
+            padding: 10px;
+            width: 300px;
+            margin-bottom: 20px;
+            background: #2a2a2a;
+            color: #fff;
+            border: 1px solid #3a3a3a;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Bambu Lab Entity List</h1>
+    <input type="text" id="filter" placeholder="Filter entities (e.g., 'ams' or 'remaining')">
+    <div id="entities"></div>
+
+    <script>
+        const haUrl = 'http://localhost:8000';
+        const filterInput = document.getElementById('filter');
+        const entitiesDiv = document.getElementById('entities');
+        let allEntities = [];
+
+        async function loadEntities() {
+            try {
+                const response = await fetch(`${haUrl}/api/states`);
+                allEntities = await response.json();
+                displayEntities(allEntities);
+            } catch (error) {
+                entitiesDiv.innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        function displayEntities(entities) {
+            let html = `<p>Found ${entities.length} entities</p>`;
+            
+            entities.forEach(entity => {
+                const id = entity.entity_id;
+                const state = entity.state;
+                const attrs = entity.attributes || {};
+                
+                html += `
+                    <div class="entity">
+                        <div class="entity-id">${id}</div>
+                        <div class="entity-state">State: ${state}</div>
+                `;
+                
+                // Show key attributes
+                if (Object.keys(attrs).length > 0) {
+                    html += '<div class="entity-attr">Attributes:';
+                    Object.entries(attrs).forEach(([key, value]) => {
+                        if (typeof value === 'object') {
+                            html += `<br>&nbsp;&nbsp;${key}: ${JSON.stringify(value)}`;
+                        } else {
+                            html += `<br>&nbsp;&nbsp;${key}: ${value}`;
+                        }
+                    });
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+            });
+            
+            entitiesDiv.innerHTML = html;
+        }
+
+        filterInput.addEventListener('input', (e) => {
+            const filter = e.target.value.toLowerCase();
+            const filtered = allEntities.filter(entity => 
+                entity.entity_id.toLowerCase().includes(filter) ||
+                entity.state.toLowerCase().includes(filter)
+            );
+            displayEntities(filtered);
+        });
+
+        // Load on page load
+        window.addEventListener('DOMContentLoaded', loadEntities);
+    </script>
+</body>
+</html>
